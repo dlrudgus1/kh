@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+if(Math.random() < 0.5) maze[`${i},${j}`].walls[1] = false;
+if(Math.random() < 0.5) maze[`${i},${j}`].walls[2] = false;
+if(Math.random() < 0.5) maze[`${i},${j}`].walls[3] = false;
+}
+}
+
+
+window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+
+function checkCollision(newX,newY){
+for(let key in maze){
+let [i,j] = key.split(',').map(Number);
+let cell = maze[key];
+let x = canvas.width/2 + i*cellSize + cell.x;
+let y = canvas.height/2 + j*cellSize + cell.y;
+
+
+if(x + cellSize/2 < 0 || x - cellSize/2 > canvas.width || y + cellSize/2 < 0 || y - cellSize/2 > canvas.height) continue;
+
+
+// 상벽
+if(cell.walls[0] && !(Math.abs(newX - x) < passageSize/2) && newY - player.size < y - cellSize/2 + wallThickness && newY + player.size > y - cellSize/2 && newX + player.size > x - cellSize/2 && newX - player.size < x + cellSize/2) return true;
+// 우벽
+if(cell.walls[1] && !(Math.abs(newY - y) < passageSize/2) && newX + player.size > x + cellSize/2 - wallThickness && newX - player.size < x + cellSize/2 && newY + player.size > y - cellSize/2 && newY - player.size < y + cellSize/2) return true;
+// 하벽
+if(cell.walls[2] && !(Math.abs(newX - x) < passageSize/2) && newY + player.size > y + cellSize/2 - wallThickness && newY - player.size < y + cellSize/2 && newX + player.size > x - cellSize/2 && newX - player.size < x + cellSize/2) return true;
+// 좌벽
+if(cell.walls[3] && !(Math.abs(newY - y) < passageSize/2) && newX - player.size < x - cellSize/2 + wallThickness && newX + player.size > x - cellSize/2 && newY + player.size > y - cellSize/2 && newY - player.size < y + cellSize/2) return true;
+}
+return false;
+}
+
+
+function updateBackground(){
+let dx=0, dy=0;
+if(keys['w'] && !checkCollision(player.x, player.y - player.speed)) dy += player.speed;
+if(keys['s'] && !checkCollision(player.x, player.y + player.speed)) dy -= player.speed;
+if(keys['a'] && !checkCollision(player.x - player.speed, player.y)) dx += player.speed;
+if(keys['d'] && !checkCollision(player.x + player.speed, player.y)) dx -= player.speed;
+
+
+for(let key in maze){
+let cell = maze[key];
+let x = canvas.width/2 + (key.split(',')[0])*cellSize + cell.x;
+let y = canvas.height/2 + (key.split(',')[1])*cellSize + cell.y;
+if(x + cellSize/2 < 0 || x - cellSize/2 > canvas.width || y + cellSize/2 < 0 || y - cellSize/2 > canvas.height) continue;
+cell.x += dx;
+cell.y += dy;
+}
+}
+
+
+function drawScene(){
+ctx.fillStyle = '#3b2b15';
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+
+for(let key in maze){
+let [i,j] = key.split(',').map(Number);
+let cell = maze[key];
+let x = canvas.width/2 + i*cellSize + cell.x;
+let y = canvas.height/2 + j*cellSize + cell.y;
+
+
+if(x + cellSize/2 < 0 || x - cellSize/2 > canvas.width || y + cellSize/2 < 0 || y - cellSize/2 > canvas.height) continue;
+
+
+ctx.fillStyle = 'gray';
+if(cell.walls[0]) ctx.fillRect(x-wallThickness/2, y-cellSize/2, cellSize, wallThickness);
+if(cell.walls[1]) ctx.fillRect(x+cellSize/2-wallThickness, y-cellSize/2, wallThickness, cellSize);
+if(cell.walls[2]) ctx.fillRect(x-wallThickness/2, y+cellSize/2-wallThickness, cellSize, wallThickness);
+if(cell.walls[3]) ctx.fillRect(x-cellSize/2, y-cellSize/2, wallThickness, cellSize);
+}
+
+
+ctx.fillStyle = 'red';
+ctx.beginPath();
+ctx.arc(player.x, player.y, player.size,0,Math.PI*2);
+ctx.fill();
+}
+
+
+function loop(){
+updateBackground();
+drawScene();
+requestAnimationFrame(loop);
+}
+
+
+loop();
+</script>
+<p style="color:#fff;position:absolute;top:10px;left:10px;font-family:sans-serif;">※ WASD로 이동, 플레이어는 화면 중앙 고정</p>
+</body>
+</html>
